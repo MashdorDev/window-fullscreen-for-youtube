@@ -103,9 +103,28 @@
   // screen. Before the watch page has mounted, or in native fullscreen where
   // YouTube hides the button, there is nothing to click, and running out of
   // retries then says nothing about YouTube having changed.
-  function ensureTheaterMode(retries, clicked) {
-    if (retries === undefined) retries = 15;
-    if (isInTheaterMode()) return;
+  //
+  // Every toggle bumps theaterAttempt, so a loop left over from an earlier
+  // enter stops once the person has left again, instead of clicking on and
+  // then reporting a failure for a mode nobody wants any more.
+  //
+  // While the player still sits in the fresh-load skeleton its size button is
+  // drawn but not wired up, so clicks there do nothing. Those passes wait
+  // without spending a retry, up to THEATER_SKELETON_WAITS.
+  let theaterAttempt = 0;
+  const THEATER_RETRY_MS = 300;
+  const THEATER_SKELETON_WAITS = 200;
+  function ensureTheaterMode(retries = 15, clicked = false, attempt = theaterAttempt, skeletonWaits = 0) {
+    if (attempt !== theaterAttempt || isInTheaterMode()) return;
+    const btn = getWatchContainer() && document.querySelector(SEL.sizeButton);
+    if (btn && btn.closest(SEL.skeletonPlayer)) {
+      if (skeletonWaits >= THEATER_SKELETON_WAITS) {
+        CRUMB('youtube', 'theater mode unavailable, player still in skeleton');
+        return;
+      }
+      setTimeout(() => ensureTheaterMode(retries, clicked, attempt, skeletonWaits + 1), THEATER_RETRY_MS);
+      return;
+    }
     if (retries <= 0) {
       if (!clicked) {
         CRUMB('youtube', 'theater mode unavailable');
@@ -118,10 +137,9 @@
       if (window.wfsReport) window.wfsReport(['theaterModeFailed']);
       return;
     }
-    const btn = getWatchContainer() && document.querySelector(SEL.sizeButton);
     const usable = !!btn && btn.getBoundingClientRect().width > 0;
     if (usable) btn.click();
-    setTimeout(() => ensureTheaterMode(retries - 1, clicked || usable), 300);
+    setTimeout(() => ensureTheaterMode(retries - 1, clicked || usable, attempt, skeletonWaits), THEATER_RETRY_MS);
   }
 
   function loadSettings() {
@@ -264,6 +282,7 @@
   // `morph` is false when YouTube is already mid-transition and we are inside
   // its update, so the change lands in its snapshot instead of cancelling it.
   function setActive(on, morph = true) {
+    theaterAttempt++;
     CRUMB('ui', on ? 'enter windowed fullscreen' : 'exit windowed fullscreen', {
       theater: isInTheaterMode(),
       chat: isChatAvailable(),
