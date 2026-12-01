@@ -110,7 +110,9 @@
   //
   // While the player still sits in the fresh-load skeleton its size button is
   // drawn but not wired up, so clicks there do nothing. Those passes wait
-  // without spending a retry, up to THEATER_SKELETON_WAITS.
+  // without spending a retry, up to THEATER_SKELETON_WAITS. Only visible
+  // passes count: a background tab can hold the skeleton for minutes, and
+  // giving up there would leave the person without theater mode on return.
   let theaterAttempt = 0;
   const THEATER_RETRY_MS = 300;
   const THEATER_SKELETON_WAITS = 200;
@@ -122,7 +124,8 @@
         CRUMB('youtube', 'theater mode unavailable, player still in skeleton');
         return;
       }
-      setTimeout(() => ensureTheaterMode(retries, clicked, attempt, skeletonWaits + 1), THEATER_RETRY_MS);
+      const waited = skeletonWaits + (document.hidden ? 0 : 1);
+      setTimeout(() => ensureTheaterMode(retries, clicked, attempt, waited), THEATER_RETRY_MS);
       return;
     }
     if (retries <= 0) {
