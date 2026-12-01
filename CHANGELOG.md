@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-01
+
+### Fixed
+- **Theater mode comes on after a slow page load.** On a fresh load YouTube first shows the player
+  in a placeholder whose size button does nothing. Entering windowed fullscreen in that window used
+  up every attempt to switch on theater mode, so the page stayed in the default layout. It now waits
+  for the real player, and in a background tab only time on screen counts toward giving up.
+- **No false breakage report after leaving windowed fullscreen.** Leaving while theater mode was
+  still being switched on let the retries carry on and then report a failure. Leaving now stops them.
+
 ## [0.5.2] - 2026-11-08
 
 ### Fixed
