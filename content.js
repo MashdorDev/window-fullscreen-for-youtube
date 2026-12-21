@@ -1067,7 +1067,26 @@
       const inOverlay = !!btn.closest('#' + OVERLAY_ID);
       const ref = document.querySelector(inOverlay ? SEL.player : SEL.fullscreenButton);
       if (ref && ref.getBoundingClientRect().width > 0) {
-        CRUMB('health', 'button hidden beside visible controls', { host: inOverlay ? 'overlay' : 'bar' });
+        // Issue 848 (0.5.3) always pairs this with a missing size button and
+        // has not been reproduced, so record what hides it: our own computed
+        // style and parent, and which controls share the bar.
+        const style = getComputedStyle(btn);
+        // Other extensions add buttons to this bar too; their class names
+        // would say what else is installed, so only YouTube's and ours go out.
+        const firstClass = (el) => {
+          const name = el && el.classList[0];
+          return name && /^(ytp|wfs)-/.test(name) ? name : 'other';
+        };
+        const group = btn.parentElement;
+        CRUMB('health', 'button hidden beside visible controls', {
+          host: inOverlay ? 'overlay' : 'bar',
+          display: style.display,
+          visibility: style.visibility,
+          parent: firstClass(group),
+          parentWidth: group ? Math.round(group.getBoundingClientRect().width) : null,
+          siblings: group ? Array.from(group.children, (el) =>
+            firstClass(el) + ':' + Math.round(el.getBoundingClientRect().width)).join(',') : '',
+        });
         broken.push('buttonInvisible');
       }
     }

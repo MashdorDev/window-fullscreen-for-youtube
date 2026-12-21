@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The hotkey works on any keyboard layout.** With a non-Latin layout such as Russian active,
+  Shift+F typed a Cyrillic letter and the hotkey never fired. It now goes by the physical key, and
+  recording a new hotkey on such a layout saves the Latin letter. Latin layouts like AZERTY still
+  follow the printed letter. Reported by @Umato in #35.
+
+### Changed
+- When the button is found hidden next to visible player controls, the opt-in report now says how
+  it was hidden (its display and visibility, and which controls share its group), to track down a
+  case that only shows up for some people.
+
 ## [0.5.3] - 2026-12-01
 
 ### Fixed
