@@ -205,7 +205,9 @@
     const h = parseHotkey(str);
     if (!h) return false;
     return (
-      e.key.toLowerCase() === h.key &&
+      // Either form: a hotkey recorded before #35 may hold the layout's own
+      // character (Shift+А, or Alt+Ƒ from Option on a Mac).
+      (e.key.toLowerCase() === h.key || wfsEventKey(e).toLowerCase() === h.key) &&
       e.shiftKey === h.shift &&
       e.ctrlKey === h.ctrl &&
       e.altKey === h.alt &&
