@@ -106,7 +106,8 @@
     if (e.metaKey) parts.push('Meta');
     // Single characters are stored uppercase to read like a keycap; parsing on
     // the page lowercases both sides, so the case is presentation only.
-    parts.push(e.key.length === 1 ? e.key.toUpperCase() : e.key);
+    const key = wfsEventKey(e);
+    parts.push(key.length === 1 ? key.toUpperCase() : key);
     return parts.join('+');
   }
 
