@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to Window Fullscreen for YouTube</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body class="welcome">
+  <main>
+    <header>
+      <img src="icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <h1>Window Fullscreen for YouTube is installed</h1>
+        <p class="tagline">The YouTube player fills the browser window, and your tabs, address bar and taskbar stay where they are.</p>
+      </div>
+    </header>
+
+    <section>
+      <h2>Turn it on</h2>
+      <ol class="steps">
+        <li>Open any video on YouTube. A YouTube tab that was open before the install may need a reload.</li>
+        <li>Press <kbd class="hotkey">Shift+F</kbd>, or click the windowed fullscreen button in the player's control bar, next to YouTube's own fullscreen button.</li>
+        <li>Press <kbd class="hotkey">Shift+F</kbd> again<span class="esc-exit">, or <kbd>Esc</kbd>,</span> to go back.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <p>Click the extension's icon in the toolbar to open them. If it is not there, pin it from the browser's extensions menu. The common toggles are also in YouTube's own gear menu, under Window fullscreen. Settings sync across your signed-in browsers.</p>
+      <ul class="settings-list">
+        <li><strong>Hotkey:</strong> click it, then press the combination you want.</li>
+        <li><strong>Auto-enter</strong> windowed fullscreen each time a new video starts.</li>
+        <li><strong>Scrollable mode</strong> keeps comments and related videos reachable below the player.</li>
+        <li><strong>Hide while active:</strong> the top bar, related videos and comments, each on its own switch.</li>
+        <li><strong>Sticky chat</strong> pins live chat to the right edge, with a handle to resize it.</li>
+        <li><strong>Exit with Esc</strong> can be turned off if you press Esc out of habit.</li>
+      </ul>
+      <p><a href="options.html">Open settings</a></p>
+    </section>
+
+    <section>
+      <h2>Breakage reports</h2>
+      <p>Off unless you turn it on. YouTube changes its player often, and when it does the button can stop appearing without any error. With breakage reports on, the extension notices and tells the developer which piece broke, so a fix can ship before you go looking for one.</p>
+      <p class="hint">A report holds a short list of internal YouTube element names, the extension version and the last few things you did with the extension. Never the page address, the video, or anything you type. In Firefox, turning it on also asks for the browser's data permission, which you can withdraw in about:addons.</p>
+      <p><a href="options.html">Turn it on in settings</a> <span aria-hidden="true">&middot;</span> <a href="https://docs.dorzairi.com/docs/5a8eb82d-4734-4ca3-8a4c-7d19c06787ce/" target="_blank" rel="noopener">Privacy policy</a></p>
+    </section>
+
+    <p class="hint made-by">Free and open source. Made by <a href="https://dorzairi.com" target="_blank" rel="noopener">Dor Zairi</a>.</p>
+  </main>
+
+  <script src="welcome.js"></script>
+</body>
+</html>

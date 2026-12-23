@@ -1,0 +1,73 @@
+/* The welcome tab reuses the tokens and cards from options.css, which are
+   sized for the ~400px popup. This only widens them to a reading column for a
+   full tab. */
+
+body.welcome {
+  padding: 48px 24px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.welcome main {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.welcome header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.welcome header img {
+  flex: none;
+}
+
+.welcome h1 {
+  font-size: 20px;
+}
+
+.welcome .tagline {
+  font-size: 13px;
+}
+
+.welcome section {
+  padding: 6px 18px 14px;
+  margin-bottom: 12px;
+}
+
+.welcome section p {
+  margin: 6px 0;
+}
+
+.welcome .hint {
+  font-size: 12.5px;
+}
+
+.welcome .hint a {
+  white-space: normal;
+}
+
+.steps,
+.settings-list {
+  margin: 6px 0 10px;
+  padding-left: 20px;
+}
+
+.steps li,
+.settings-list li {
+  margin: 4px 0;
+}
+
+kbd {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  white-space: nowrap;
+}

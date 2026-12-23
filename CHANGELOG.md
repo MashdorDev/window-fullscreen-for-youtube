@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A welcome page on first install.** It shows the hotkey, where the settings are and what the
+  opt-in breakage reports send. Updates do not open it.
+
 ### Fixed
 - Opt-in breakage reports no longer include an error's message, which could quote what the code
   failed on. They send the error type and where in the extension it happened.
