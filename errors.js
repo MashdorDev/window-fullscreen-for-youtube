@@ -92,14 +92,20 @@
 
   function reportException(err) {
     const type = err.name || 'Error';
-    const value = String(err.message || err).slice(0, 500);
+    const frames = parseStack(err.stack);
+    // The message stays home: an engine message can quote the value it failed
+    // on (an invalid URL, a selector, JSON text), and the privacy policy says
+    // a report never holds the page address. Type and place are enough to find
+    // it, and keep two different failures of one type apart in the dedupe.
+    const top = frames[frames.length - 1];
+    const value = top ? 'in ' + top.filename.slice('app:///'.length) + ':' + top.lineno : 'in unknown';
     emit(type + ':' + value, {
       level: 'error',
       exception: {
         values: [{
           type: type,
           value: value,
-          stacktrace: { frames: parseStack(err.stack) },
+          stacktrace: { frames: frames },
           mechanism: { type: 'onerror', handled: false },
         }],
       },
