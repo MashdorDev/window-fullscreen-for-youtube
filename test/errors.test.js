@@ -4,9 +4,9 @@
 // policy lives here: nothing goes out without consent, and what does go out
 // never carries the page address, the video, its title or anything typed. None
 // of that shows up in a manual click-through, where a leak looks exactly like a
-// report working. errors.js builds the event in the page, background.js checks
-// consent again and sends it; both run here against a stub of the extension
-// API.
+// report working. This file covers what errors.js builds in the page and when;
+// background.js, which checks consent again and sends it, is covered in
+// errors-background.test.js. Both run against a stub of the extension API.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -16,7 +16,6 @@ const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
 const ERRORS = fs.readFileSync(path.join(ROOT, 'errors.js'), 'utf8');
-const BACKGROUND = fs.readFileSync(path.join(ROOT, 'background.js'), 'utf8');
 
 // The moz-extension id is random per install, so it identifies a device.
 const ORIGIN = 'moz-extension://11111111-2222-3333-4444-555555555555/';
@@ -311,102 +310,4 @@ test('a background that cannot be reached does not become an unhandled rejection
     p.report(['x']);
   });
   assert.deepEqual(seen, []);
-});
-
-// Loads background.js with consent set as given and returns what it sent.
-function background({ healthReporting = true, perms = {}, fetch } = {}) {
-  const requests = [];
-  const synced = {};
-  let onMessage;
-  let onRemoved;
-  const event = () => ({ addListener() {} });
-  const chrome = {
-    runtime: {
-      getManifest: () => ({ version: '1.2.0' }),
-      onMessage: { addListener: (fn) => { onMessage = fn; } },
-      onInstalled: event(),
-    },
-    permissions: {
-      getAll: async () => perms,
-      onRemoved: { addListener: (fn) => { onRemoved = fn; } },
-    },
-    storage: {
-      sync: {
-        get: async (defaults) => ({ ...defaults, healthReporting }),
-        set: async (values) => { Object.assign(synced, values); },
-      },
-    },
-  };
-  const send = fetch || (async (url, init) => { requests.push({ url, init }); });
-  vm.runInNewContext(BACKGROUND, { chrome, crypto, fetch: send, URL });
-  return {
-    requests,
-    synced,
-    revoke: (removed) => onRemoved(removed),
-    async deliver(event) {
-      onMessage({ type: 'wfs-event', event });
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    },
-  };
-}
-
-const EVENT = { level: 'warning', message: { formatted: 'Health check failed: x' }, tags: { surface: 'content' } };
-
-test('the background sends nothing while the setting is off', async () => {
-  const bg = background({ healthReporting: false });
-  await bg.deliver(EVENT);
-  assert.deepEqual(bg.requests, []);
-});
-
-test('in Firefox the setting is not enough without the data permission', async () => {
-  const bg = background({ perms: { data_collection: [] } });
-  await bg.deliver(EVENT);
-  assert.deepEqual(bg.requests, []);
-});
-
-test('in Firefox the setting and the data permission together send', async () => {
-  const bg = background({ perms: { data_collection: ['technicalAndInteraction'] } });
-  await bg.deliver(EVENT);
-  assert.equal(bg.requests.length, 1);
-});
-
-test('in Chrome, which has no data permission, the setting is consent', async () => {
-  const bg = background({ perms: { permissions: ['storage'] } });
-  await bg.deliver(EVENT);
-  assert.equal(bg.requests.length, 1);
-});
-
-test('withdrawing the Firefox permission turns the setting off', () => {
-  const bg = background();
-  bg.revoke({ data_collection: ['technicalAndInteraction'] });
-  assert.equal(bg.synced.healthReporting, false);
-});
-
-test('the request carries no referrer, cookies or page address', async () => {
-  const bg = background();
-  await bg.deliver(EVENT);
-  const [{ url, init }] = bg.requests;
-  assert.equal(init.credentials, 'omit');
-  assert.equal(init.referrerPolicy, 'no-referrer');
-  assert.equal(init.mode, 'no-cors');
-  assert.ok(url.startsWith('https://glitchtip.dorzairi.com/'));
-  const [header, item, payload] = init.body.split('\n').map((line) => JSON.parse(line));
-  assert.equal(header.event_id, payload.event_id);
-  assert.equal(item.type, 'event');
-  assert.equal(payload.release, 'window-fullscreen-for-youtube@1.2.0');
-  assert.equal(payload.message.formatted, 'Health check failed: x');
-  assert.equal(payload.request, undefined);
-  assert.equal(payload.user, undefined);
-  assertNothingPrivate(init.body);
-});
-
-test('a network failure is dropped, not retried or thrown', async () => {
-  let calls = 0;
-  const seen = await unhandledRejectionsDuring(async () => {
-    const bg = background({ fetch: async () => { calls += 1; throw new TypeError('NetworkError when attempting to fetch resource.'); } });
-    await bg.deliver(EVENT);
-    await bg.deliver(EVENT);
-  });
-  assert.deepEqual(seen, []);
-  assert.equal(calls, 2, 'one request per report, no retries');
 });
