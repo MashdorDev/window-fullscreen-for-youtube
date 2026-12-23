@@ -4,7 +4,7 @@
 // content script can't reach (chrome.permissions is not exposed to content
 // scripts), the report has to be sent from the extension origin — a fetch
 // from a content script runs against YouTube's CSP — and runtime.onInstalled,
-// the only place an update can be noticed, fires here.
+// the only place an install or update can be noticed, fires here.
 'use strict';
 
 const DSN_KEY = 'a015d941e8214ab796b74cbfc04d8cbb';
@@ -100,6 +100,9 @@ chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   if (reason === 'install') {
     // A new user has no "before" to be shown the difference from.
     chrome.storage.local.set({ lastSeenVersion: current });
+    // Nothing on YouTube changes until a video is open, so without this a new
+    // user has no way to learn the hotkey or that settings exist.
+    chrome.tabs.create({ url: 'welcome.html' });
     return;
   }
   if (reason !== 'update' || !previousVersion || previousVersion === current) return;
