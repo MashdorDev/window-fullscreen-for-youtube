@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Opt-in breakage reports no longer include an error's message, which could quote what the code
+  failed on. They send the error type and where in the extension it happened.
+- A failure during the first moments on a page is now reported when reports are on. It used to be
+  dropped because the setting had not loaded yet.
+
 ## [0.5.4] - 2026-12-21
 
 ### Fixed
