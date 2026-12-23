@@ -21,7 +21,10 @@
   // ("fn@moz-extension://…/content.js:1:2") in one pass.
   const FRAME_RE = /(?:at\s+(?:(.+?)\s+\()?|(.*?)@)((?:chrome|moz|safari-web)-extension:\/\/[^\s)]+?):(\d+):(\d+)\)?$/;
 
-  let enabled = false;
+  // null until storage answers. content.js runs before it does, so anything
+  // it reports during startup is held until consent is known.
+  let enabled = null;
+  let pending = [];
   let sent = 0;
   const seen = new Set();
   const crumbs = [];
@@ -63,17 +66,35 @@
   }
 
   function emit(key, event) {
-    if (!enabled || sent >= MAX_EVENTS || seen.has(key)) return;
-    seen.add(key);
-    sent += 1;
+    if (enabled === false) return;
     event.tags = Object.assign({ surface: SURFACE }, event.tags);
     event.breadcrumbs = { values: crumbs.slice() };
+    if (enabled === null) {
+      if (pending.length < MAX_EVENTS && !pending.some((p) => p.key === key)) {
+        pending.push({ key: key, event: event });
+      }
+      return;
+    }
+    send(key, event);
+  }
+
+  function send(key, event) {
+    if (sent >= MAX_EVENTS || seen.has(key)) return;
+    seen.add(key);
+    sent += 1;
     try {
       const p = chrome.runtime.sendMessage({ type: 'wfs-event', event: event });
       if (p && typeof p.catch === 'function') p.catch(() => {});
     } catch (e) {
       // Extension context goes away mid-update; a lost report is fine.
     }
+  }
+
+  function setEnabled(on) {
+    enabled = on;
+    const held = pending;
+    pending = [];
+    if (on) for (const p of held) send(p.key, p.event);
   }
 
   // `broken` is a list of names from content.js's own health check.
@@ -125,15 +146,16 @@
 
   try {
     chrome.storage.sync.get({ healthReporting: false }, (s) => {
-      enabled = !!s.healthReporting;
+      setEnabled(!!s.healthReporting);
     });
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'sync' && changes.healthReporting) {
-        enabled = !!changes.healthReporting.newValue;
+        setEnabled(!!changes.healthReporting.newValue);
       }
     });
   } catch (e) {
     // Storage unavailable means we can't confirm consent, so stay off.
+    setEnabled(false);
   }
 
   window.wfsCrumb = crumb;
