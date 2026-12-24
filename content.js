@@ -28,7 +28,8 @@
   const SEL = {
     rightControls: '.ytp-right-controls',
     fullscreenButton: '.ytp-fullscreen-button',
-    sizeButton: '.ytp-size-button',
+    // Or the control YouTube swaps in for it; see controls.js.
+    sizeButton: WFS_THEATER_BUTTON,
     settingsPanel: '.ytp-settings-menu .ytp-panel',
     chromeBottom: '.ytp-chrome-bottom',
     player: '#movie_player',
@@ -1067,9 +1068,11 @@
       const inOverlay = !!btn.closest('#' + OVERLAY_ID);
       const ref = document.querySelector(inOverlay ? SEL.player : SEL.fullscreenButton);
       if (ref && ref.getBoundingClientRect().width > 0) {
-        // Issue 848 (0.5.3) always pairs this with a missing size button and
-        // has not been reproduced, so record what hides it: our own computed
-        // style and parent, and which controls share the bar.
+        // Issue 848 always pairs this with YouTube's controls migration (the
+        // size button swapped for an injected one) and has not been
+        // reproduced, so record what hides it: our own computed style and
+        // parent, which controls share the bar, and where display:none comes
+        // from (an inline style, a rule the page can read, or neither).
         const style = getComputedStyle(btn);
         // Other extensions add buttons to this bar too; their class names
         // would say what else is installed, so only YouTube's and ours go out.
@@ -1086,6 +1089,10 @@
           parentWidth: group ? Math.round(group.getBoundingClientRect().width) : null,
           siblings: group ? Array.from(group.children, (el) =>
             firstClass(el) + ':' + Math.round(el.getBoundingClientRect().width)).join(',') : '',
+          inlineDisplay: btn.style.display,
+          hiddenAttr: btn.hidden,
+          sameId: document.querySelectorAll('#' + BUTTON_ID).length,
+          rule: wfsHidingRule(btn, document.styleSheets, (q) => matchMedia(q).matches) || 'none',
         });
         broken.push('buttonInvisible');
       }
