@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-24
+
 ### Added
 - **A welcome page on first install.** It shows the hotkey, where the settings are and what the
   opt-in breakage reports send. Updates do not open it.

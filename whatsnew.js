@@ -13,6 +13,13 @@
 
 const WHATS_NEW_ENTRIES = [
   {
+    version: '0.5.5',
+    highlights: [
+      "Theater mode now switches on with YouTube's new player controls, which some accounts get in place of the old theater button.",
+      'The opt-in "Tell the developer when YouTube breaks this" reports no longer include the text of error messages, only the type of error and where it happened.',
+    ],
+  },
+  {
     version: '0.5.0',
     highlights: [
       "Going into windowed fullscreen and back now animates the way YouTube's cinema mode does: the player grows into the window instead of jumping.",
