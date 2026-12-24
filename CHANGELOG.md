@@ -12,10 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opt-in breakage reports send. Updates do not open it.
 
 ### Fixed
+- **Theater mode works on YouTube's new player controls.** Some accounts get a theater button
+  that YouTube's page renders in place of the player's own, and window fullscreen could not find
+  it, so the player stayed in the default view.
 - Opt-in breakage reports no longer include an error's message, which could quote what the code
   failed on. They send the error type and where in the extension it happened.
 - A failure during the first moments on a page is now reported when reports are on. It used to be
   dropped because the setting had not loaded yet.
+
+### Changed
+- When the button is found hidden next to visible player controls, the opt-in report now also says
+  whether an inline style or one of YouTube's own stylesheet rules hides it.
 
 ## [0.5.4] - 2026-12-21
 
